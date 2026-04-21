@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'name', 'studentClass', 'age', 'gender', 'createdAt', 'ownerId']) &&
+             data.keys().size() == 7 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.studentClass is string && data.studentClass.size() <= 100 &&
+             data.age is int && data.age >= 5 && data.age <= 19 &&
+             data.gender in ['L', 'P'] &&
+             data.createdAt is int &&
+             data.ownerId == request.auth.uid;
+    }
+
+    function isValidMeasurement(data) {
+      return data.keys().hasAll(['id', 'studentId', 'weight', 'height', 'bmi', 'category', 'date', 'ownerId']) &&
+             (data.keys().size() == 8 || (data.keys().size() == 9 && data.keys().hasAll(['advice']))) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.studentId is string && data.studentId.size() <= 128 &&
+             (data.weight is number || data.weight is int) &&
+             (data.height is number || data.height is int) &&
+             (data.bmi is number || data.bmi is int) &&
+             data.category is string &&
+             data.date is int &&
+             data.ownerId == request.auth.uid;
+    }
+
+    match /students/{studentId} {
+      allow read: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(studentId) && isValidStudent(request.resource.data);
+      allow update: if isSignedIn() && isValidStudent(request.resource.data) && resource.data.ownerId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /measurements/{measurementId} {
+      allow read: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(measurementId) && isValidMeasurement(request.resource.data);
+      allow update: if isSignedIn() && isValidMeasurement(request.resource.data) && resource.data.ownerId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

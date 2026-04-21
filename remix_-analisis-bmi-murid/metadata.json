@@ -1,0 +1,6 @@
+{
+  "name": "Remix: Analisis BMI Murid",
+  "description": "Sistem pengurusan dan analisis BMI murid untuk kegunaan guru dengan visualisasi data dan eksport CSV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Maklumat profil murid.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "studentClass": { "type": "string" },
+        "age": { "type": "integer" },
+        "gender": { "type": "string", "enum": ["L", "P"] },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "integer" }
+      },
+      "required": ["id", "name", "studentClass", "age", "gender", "ownerId", "createdAt"]
+    },
+    "Measurement": {
+      "title": "Measurement",
+      "description": "Rekod timbangan BMI murid.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "weight": { "type": "number" },
+        "height": { "type": "number" },
+        "bmi": { "type": "number" },
+        "category": { "type": "string" },
+        "date": { "type": "integer" },
+        "advice": { "type": "string" },
+        "ownerId": { "type": "string" }
+      },
+      "required": ["id", "studentId", "weight", "height", "bmi", "category", "date", "ownerId"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "Profil murid."
+    },
+    "/measurements/{measurementId}": {
+      "schema": "Measurement",
+      "description": "Sejarah timbangan BMI murit (dihubungkan dengan studentId)."
+    }
+  }
+}
